@@ -1754,9 +1754,7 @@ export default function CandidateWorkspace({
                   const timeString = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
                   const formatted = `${day} ${month} ${year} at ${timeString}`;
                   return (
-                    <motion.div
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
+                    <div
                       className="bg-gradient-to-r from-blue-600 to-indigo-700 border border-blue-400/30 rounded-2xl p-5 text-slate-900 dark:text-white shadow-xl shadow-blue-500/20"
                     >
                       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -1784,6 +1782,7 @@ export default function CandidateWorkspace({
                                     : c
                                 );
                                 localStorage.setItem('cs_registered_candidates', JSON.stringify(updated));
+                                window.dispatchEvent(new Event("storage"));
                                 setCandidateRecord((prev: any) => ({ ...prev, interviewRSVP: 'confirmed' }));
                               } catch (e) {}
                             }}
@@ -1802,6 +1801,7 @@ export default function CandidateWorkspace({
                                     : c
                                 );
                                 localStorage.setItem('cs_registered_candidates', JSON.stringify(updated));
+                                window.dispatchEvent(new Event("storage"));
                                 setCandidateRecord((prev: any) => ({ ...prev, interviewRSVP: 'reschedule_requested' }));
                               } catch (e) {}
                             }}
@@ -1811,7 +1811,7 @@ export default function CandidateWorkspace({
                           </button>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })()}
 
@@ -1827,7 +1827,18 @@ export default function CandidateWorkspace({
                         </div>
                       </div>
                       <button
-                        onClick={() => { setTab('interview'); setIsSidebarOpen(false); }}
+                        onClick={() => {
+                          if (candidateRecord?.scheduledDate && candidateRecord?.scheduledTime) {
+                            const scheduledStr = `${candidateRecord.scheduledDate}T${candidateRecord.scheduledTime}`;
+                            const scheduledTime = new Date(scheduledStr).getTime();
+                            const now = new Date().getTime();
+                            if (now > scheduledTime + 60000) {
+                              alert("Time mudinchiruchu. You cannot attend the test anymore.");
+                              return;
+                            }
+                          }
+                          setTab('interview'); setIsSidebarOpen(false); 
+                        }}
                         className="bg-emerald-600 hover:bg-emerald-50 dark:bg-emerald-900/300 text-slate-900 dark:text-white font-extrabold px-4.5 py-2 rounded-xl text-xs transition-all cursor-pointer active:scale-95 shadow-md dark:shadow-xl dark:shadow-purple-500/20"
                       >
                         🚀 Start Scheduled Interview

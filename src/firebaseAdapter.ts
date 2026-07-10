@@ -3,6 +3,8 @@ import { doc, getDoc, setDoc, onSnapshot, collection, getDocs, updateDoc } from 
 
 let isInitialized = false;
 
+const originalSetItem = window.localStorage.setItem;
+
 // We will fetch all data from Firestore ONCE and populate localStorage
 export const initializeFirebaseAdapter = async (userEmail: string, userRole: string) => {
   if (isInitialized) return;
@@ -12,7 +14,7 @@ export const initializeFirebaseAdapter = async (userEmail: string, userRole: str
     // 1. Sync Candidates List globally
     onSnapshot(collection(db, "candidates"), (snapshot) => {
       const cands = snapshot.docs.map(doc => doc.data());
-      localStorage.setItem("cs_registered_candidates", JSON.stringify(cands));
+      originalSetItem.call(window.localStorage, "cs_registered_candidates", JSON.stringify(cands));
       window.dispatchEvent(new Event("storage")); // Trigger React re-renders
     });
 
@@ -23,7 +25,7 @@ export const initializeFirebaseAdapter = async (userEmail: string, userRole: str
         if (docSnap.exists()) {
           const data = docSnap.data();
           if (data.history) {
-            localStorage.setItem("cs_interview_history", JSON.stringify(data.history));
+            originalSetItem.call(window.localStorage, "cs_interview_history", JSON.stringify(data.history));
             window.dispatchEvent(new Event("storage"));
           }
         }
@@ -34,7 +36,7 @@ export const initializeFirebaseAdapter = async (userEmail: string, userRole: str
         if (docSnap.exists()) {
           const data = docSnap.data();
           if (data.messages) {
-            localStorage.setItem(`cs_mentor_chat_\${userEmail}`, JSON.stringify(data.messages));
+            originalSetItem.call(window.localStorage, `cs_mentor_chat_${userEmail}`, JSON.stringify(data.messages));
             window.dispatchEvent(new Event("storage"));
           }
         }
@@ -44,7 +46,7 @@ export const initializeFirebaseAdapter = async (userEmail: string, userRole: str
     // 3. Sync Recruiter Company Profile
     onSnapshot(doc(db, "company", "profile"), (docSnap) => {
       if (docSnap.exists()) {
-        localStorage.setItem("cs_recruiter_company_profile", JSON.stringify(docSnap.data()));
+        originalSetItem.call(window.localStorage, "cs_recruiter_company_profile", JSON.stringify(docSnap.data()));
         window.dispatchEvent(new Event("storage"));
       }
     });
@@ -55,8 +57,6 @@ export const initializeFirebaseAdapter = async (userEmail: string, userRole: str
 };
 
 // 4. Intercept all localStorage writes and push to Firestore
-const originalSetItem = window.localStorage.setItem;
-
 window.localStorage.setItem = async function(key: string, value: string) {
   // Always do the local write so UI feels instant
   originalSetItem.apply(this, [key, value]);

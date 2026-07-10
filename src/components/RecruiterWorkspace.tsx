@@ -2653,7 +2653,28 @@ export default function RecruiterWorkspace({ userName, userRole, onLogout, onNav
                                     : "bg-purple-50 text-purple-700 border border-purple-200";
 
                             return (
-                              <tr key={idx} className={`hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer ${item.is_hired ? "bg-amber-50/40 dark:bg-amber-900/20" : "dark:bg-transparent"}`}>
+                              <tr 
+                                key={idx} 
+                                onClick={() => {
+                                  const c = candidatesList.find((c: any) => c.name === item.candidate_name);
+                                  if (c) {
+                                    setScheduleForm(f => ({
+                                      ...f,
+                                      candidateId: c.id,
+                                      candidateName: c.name,
+                                      candidateEmail: c.email,
+                                      venue: c.scheduledVenue || companyAddress || 'Nexis AI Solutions, Tidel Park, Tharamani, Chennai — 600113',
+                                      date: c.scheduledDate || '',
+                                      time: c.scheduledTime || '',
+                                      interviewer: c.scheduledInterviewer || '',
+                                      durationHours: c.scheduledDuration || 1,
+                                      category: c.scheduledCategory || ''
+                                    }));
+                                    setShowScheduleModal(true);
+                                  }
+                                }}
+                                className={`hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer ${item.is_hired ? "bg-amber-50/40 dark:bg-amber-900/20" : "dark:bg-transparent"}`}
+                              >
                                 <td className="p-4 font-bold text-slate-800 dark:text-slate-200">
                                   <span className="flex items-center gap-2">
                                     {item.candidate_name}
