@@ -1,0 +1,24 @@
+{
+  "name": "careersphere-ai",
+  "version": "1.0.0",
+  "description": "Welcome to **Careersphere AI**! This application was developed to revolutionize the career and recruitment process using cutting-edge technologies.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yogesh-0901/newcareersphere-ai.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Yogesh-0901/newcareersphere-ai/issues"
+  },
+  "homepage": "https://github.com/Yogesh-0901/newcareersphere-ai#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  }
+}
